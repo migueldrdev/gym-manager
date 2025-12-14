@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:p="http://primefaces.org/ui">
+<h:head>
+    <title>Gym Console Manager - Web</title>
+    <link rel="stylesheet" href="https://unpkg.com/primeflex@3.3.1/primeflex.css"/>
+    <style>
+        /* Colores pastel sólidos */
+        :root {
+            --pastel-blue: #a8d5ff;
+            --pastel-green: #b8e6b8;
+            --pastel-pink: #ffc8dd;
+            --pastel-purple: #d4c5f9;
+            --pastel-orange: #ffd4a3;
+            --pastel-red: #ffb3ba;
+            --bg-soft: #f8f9fa;
+            --header-bg: #6c95d6;
+        }
+
+        body {
+            background: var(--bg-soft);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Barra superior con degradado suave */
+        .header-bar {
+            background: linear-gradient(135deg, var(--header-bg) 0%, #8bb4e7 100%);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+
+        /* Botones redondeados limpios */
+        .p-button {
+            border-radius: 20px !important;
+            font-weight: 500;
+            padding: 0.6rem 1.5rem;
+            border: none !important;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .p-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .btn-new {
+            background: var(--pastel-green) !important;
+            color: #2d5016 !important;
+        }
+
+        .p-button-info {
+            background: var(--pastel-blue) !important;
+            color: #1a4d7a !important;
+        }
+
+        .p-button-danger {
+            background: var(--pastel-red) !important;
+            color: #8b1e1e !important;
+        }
+
+        .p-button-primary {
+            background: var(--pastel-purple) !important;
+            color: #4a3a6d !important;
+        }
+
+        /* Card con sombra suave */
+        .p-card {
+            border-radius: 16px;
+            border: none;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        }
+
+        /* Input redondeado */
+        .p-inputtext, .p-dropdown {
+            border-radius: 12px !important;
+            border: 2px solid #e0e0e0 !important;
+            transition: border-color 0.3s ease;
+        }
+
+        .p-inputtext:focus, .p-dropdown:focus {
+            border-color: var(--pastel-purple) !important;
+            box-shadow: 0 0 0 3px rgba(212, 197, 249, 0.2) !important;
+        }
+
+        /* Tabla limpia */
+        .p-datatable .p-datatable-thead > tr > th {
+            background: var(--pastel-blue);
+            color: #1a4d7a;
+            border: none;
+            font-weight: 600;
+        }
+
+        .p-datatable .p-datatable-tbody > tr {
+            transition: background 0.2s ease;
+        }
+
+        .p-datatable .p-datatable-tbody > tr:hover {
+            background: rgba(168, 213, 255, 0.1);
+        }
+
+        /* Dialog redondeado */
+        .p-dialog {
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+        }
+
+        .p-dialog .p-dialog-header {
+            background: var(--pastel-purple);
+            color: #4a3a6d;
+            border-radius: 16px 16px 0 0;
+            font-weight: 600;
+        }
+    </style>
+</h:head>
+
+<h:body>
+    <!-- Barra superior -->
+    <div class="header-bar p-4 flex justify-content-between align-items-center">
+        <div class="flex align-items-center gap-3">
+            <span class="pi pi-heart-fill text-white" style="font-size: 2rem;"></span>
+            <div>
+                <h2 class="m-0 text-white font-bold">Gym Console Manager</h2>
+                <small class="text-100">Gestión de clientes del gimnasio</small>
+            </div>
+        </div>
+        <div class="flex align-items-center gap-3">
+            <span class="text-white font-semibold">
+                Total: #{clientBean.clients.size()} clientes
+            </span>
+            <p:commandButton value="Nuevo Cliente"
+                             icon="pi pi-plus"
+                             styleClass="btn-new"
+                             actionListener="#{clientBean.prepareNew}"
+                             update=":clientForm"
+                             oncomplete="PF('clientDialog').show();"/>
+        </div>
+    </div>
+
+
+    <!-- Contenedor principal -->
+    <div class="p-4 mt-4">
+        <div class="grid">
+            <div class="col-12">
+                <p:card>
+                    <f:facet name="title">
+                        <div class="flex align-items-center gap-2">
+                            <i class="pi pi-users" style="color: var(--pastel-purple);"></i>
+                            <span>Listado de Clientes</span>
+                        </div>
+                    </f:facet>
+                    <f:facet name="subtitle">
+                        Filtra, ordena y gestiona los clientes del gimnasio
+                    </f:facet>
+
+                    <h:form id="tableForm">
+                        <!-- Filtro global -->
+                        <div class="flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                            <div class="flex align-items-center gap-2">
+                                <span class="pi pi-search" style="color: var(--pastel-purple);"></span>
+                                <p:inputText id="globalFilter"
+                                             placeholder="Buscar clientes..."
+                                             onkeyup="PF('clientsTable').filter()"
+                                             style="width: 300px; border-radius: 20px;" />
+                            </div>
+                        </div>
+
+                        <!-- Tabla dinámica -->
+                        <p:dataTable id="clientsTable"
+                                     widgetVar="clientsTable"
+                                     value="#{clientBean.clients}"
+                                     var="c"
+                                     paginator="true"
+                                     rows="10"
+                                     rowsPerPageTemplate="5,10,20"
+                                     responsiveLayout="scroll"
+                                     stripedRows="true"
+                                     rowKey="#{c.id}"
+                                     selectionMode="single"
+                                     selection="#{clientBean.selectedClient}"
+                                     reflow="true"
+                                     paginatorPosition="bottom"
+                                     emptyMessage="No se encontraron clientes"
+                                     styleClass="p-datatable-sm">
+
+                            <p:column headerText="ID"
+                                      sortBy="#{c.id}"
+                                      style="width: 80px; text-align:center;">
+                                <h:outputText value="#{c.id}" />
+                            </p:column>
+
+                            <p:column headerText="Nombre"
+                                      filterBy="#{c.nombre}"
+                                      sortBy="#{c.nombre}"
+                                      filterMatchMode="contains">
+                                <h:outputText value="#{c.nombre}" style="font-weight: 500;"/>
+                            </p:column>
+
+                            <p:column headerText="Apellido"
+                                      filterBy="#{c.apellido}"
+                                      sortBy="#{c.apellido}"
+                                      filterMatchMode="contains">
+                                <h:outputText value="#{c.apellido}" style="font-weight: 500;"/>
+                            </p:column>
+
+                            <p:column headerText="Membresía"
+                                      filterBy="#{c.membresia}"
+                                      sortBy="#{c.membresia}"
+                                      filterMatchMode="contains">
+                                <h:outputText value="#{c.membresia}" />
+                            </p:column>
+
+                            <p:column headerText="Acciones"
+                                      style="width: 160px; text-align:center;">
+                                <div class="flex gap-2 justify-content-center">
+                                    <!-- Botón editar -->
+                                    <p:commandButton icon="pi pi-pencil"
+                                                     title="Editar"
+                                                     styleClass="p-button-rounded p-button-info"
+                                                     process="@this"
+                                                     update=":clientForm"
+                                                     oncomplete="PF('clientDialog').show()">
+                                        <f:setPropertyActionListener value="#{c}"
+                                                                     target="#{clientBean.currentClient}" />
+                                        <f:setPropertyActionListener value="false"
+                                                                     target="#{clientBean.creating}" />
+                                    </p:commandButton>
+
+                                    <!-- Botón eliminar -->
+                                    <p:commandButton icon="pi pi-trash"
+                                                     title="Eliminar"
+                                                     styleClass="p-button-rounded p-button-danger"
+                                                     actionListener="#{clientBean.delete(c.id)}"
+                                                     update="clientsTable"
+                                                     process="@this">
+                                        <p:confirm header="Confirmación"
+                                                   message="¿Eliminar el cliente #{c.nombre} #{c.apellido}?"
+                                                   icon="pi pi-exclamation-triangle" />
+                                    </p:commandButton>
+                                </div>
+                            </p:column>
+                        </p:dataTable>
+
+                        <!-- Confirmación global para borrar -->
+                        <p:confirmDialog global="true" showEffect="fade" hideEffect="fade"
+                                         width="350">
+                            <p:commandButton value="Sí" type="button"
+                                             styleClass="p-button-danger"
+                                             icon="pi pi-check"
+                                             onclick="PF('confirmation').accept();" />
+                            <p:commandButton value="No" type="button"
+                                             styleClass="p-button-text"
+                                             icon="pi pi-times"
+                                             onclick="PF('confirmation').reject();" />
+                        </p:confirmDialog>
+                    </h:form>
+                </p:card>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Diálogo reutilizable para crear/editar -->
+    <p:dialog id="clientDialog"
+              widgetVar="clientDialog"
+              modal="true"
+              resizable="false"
+              responsive="true"
+              closable="true"
+              width="500"
+              header="#{clientBean.creating ? '✨ Nuevo Cliente' : '✏️ Editar Cliente'}">
+
+        <h:form id="clientForm">
+            <p:messages id="messages" showDetail="true" closable="true" />
+
+            <!-- Grid de PrimeFlex para disposición responsive -->
+            <div class="grid formgrid p-fluid">
+                <!-- Nombre -->
+                <div class="field col-12 md:col-6">
+                    <label for="name" class="font-semibold">Nombre</label>
+                    <p:inputText id="name"
+                                 value="#{clientBean.currentClient.nombre}"
+                                 required="true"
+                                 requiredMessage="El nombre es obligatorio." />
+                </div>
+
+                <!-- Apellido -->
+                <div class="field col-12 md:col-6">
+                    <label for="lastName" class="font-semibold">Apellido</label>
+                    <p:inputText id="lastName"
+                                 value="#{clientBean.currentClient.apellido}"
+                                 required="true"
+                                 requiredMessage="El apellido es obligatorio." />
+                </div>
+
+                <!-- Membresía -->
+                <div class="field col-12">
+                    <label for="membership" class="font-semibold">Membresía</label>
+                    <p:selectOneMenu id="membership" value="#{clientBean.currentClient.membresia}">
+                        <f:selectItem itemLabel="Selecciona una opción" itemValue="" noSelectionOption="true" />
+                        <f:selectItem itemLabel="Básica" itemValue="BASICA" />
+                        <f:selectItem itemLabel="Premium" itemValue="PREMIUM" />
+                        <f:selectItem itemLabel="VIP" itemValue="VIP" />
+                    </p:selectOneMenu>
+                </div>
+            </div>
+
+            <!-- Botones del diálogo -->
+            <div class="flex justify-content-end gap-2 mt-3">
+                <p:commandButton value="Cancelar"
+                                 type="button"
+                                 styleClass="p-button-text"
+                                 icon="pi pi-times"
+                                 onclick="PF('clientDialog').hide();" />
+
+                <p:commandButton value="#{clientBean.creating ? 'Crear' : 'Guardar'}"
+                                 icon="pi pi-check"
+                                 styleClass="p-button-primary"
+                                 actionListener="#{clientBean.save}"
+                                 process="@form"
+                                 update=":tableForm:clientsTable :clientForm:messages"
+                                 oncomplete="if (!args.validationFailed) PF('clientDialog').hide();" />
+            </div>
+        </h:form>
+    </p:dialog>
+
+</h:body>
+</html>

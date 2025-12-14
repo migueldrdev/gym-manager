@@ -10,10 +10,9 @@ public class GymConsoleManagerApplication {
 
 	private static final Logger logger = LoggerFactory.getLogger(GymConsoleManagerApplication.class);
 
-	static void main(String[] args) {
-		logger.info("Iniciando la aplicación Gym Console Manager...");
-		// Arranca la aplicación Spring Boot
-		// ConsoleRunner se ejecutará automáticamente porque implementa CommandLineRunner
+	// Punto de entrada estándar para aplicación Spring Boot web
+	public static void main(String[] args) {
+		logger.info("Iniciando la aplicación Gym Console Manager (modo web)...");
 		SpringApplication.run(GymConsoleManagerApplication.class, args);
 		logger.info("Aplicación Gym Console Manager iniciada con éxito.");
 	}

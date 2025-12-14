@@ -28,7 +28,6 @@
 	</scm>
 	<properties>
 		<java.version>25</java.version>
-		<!-- Ajuste de versión: definir una versión explícita para el starter -->
 		<joinfaces.version>6.0.0</joinfaces.version>
 	</properties>
 	<dependencies>
@@ -63,6 +62,11 @@
 			<groupId>com.formdev</groupId>
 			<artifactId>flatlaf</artifactId>
 			<version>3.5</version>
+		</dependency>
+		<dependency>
+			<groupId>jakarta.faces</groupId>
+			<artifactId>jakarta.faces-api</artifactId>
+			<scope>provided</scope>
 		</dependency>
 	</dependencies>
 

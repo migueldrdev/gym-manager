@@ -1,4 +1,4 @@
-package dev.migueldr.gym_console_manager;
+package dev.migueldr.gym_console_manager.presentation.console;
 
 import dev.migueldr.gym_console_manager.model.Client;
 import dev.migueldr.gym_console_manager.service.IClientService;
@@ -6,6 +6,8 @@ import dev.migueldr.gym_console_manager.utils.Io;
 import dev.migueldr.gym_console_manager.utils.Validator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -13,6 +15,8 @@ import java.util.Scanner;
 
 @RequiredArgsConstructor
 @Component
+@Profile("console") // Este runner solo se activará cuando ejecutes con el perfil 'console'
+@Lazy(false)
 public class ConsoleRunner implements CommandLineRunner {
     private final IClientService clientService;
     private final Io io = new Io(new Scanner(System.in), new Validator());
